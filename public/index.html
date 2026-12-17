@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mini-tareas</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { font-size: 1.5rem; }
+    form { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+    input { flex: 1; padding: 0.5rem; }
+    button { padding: 0.5rem 1rem; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid #eee; }
+    .completada { text-decoration: line-through; color: #999; }
+  </style>
+</head>
+<body>
+  <h1>mini-tareas</h1>
+
+  <form id="formulario">
+    <input id="texto" type="text" placeholder="Nueva tarea..." autocomplete="off" />
+    <button type="submit">Agregar</button>
+  </form>
+
+  <h2>Pendientes</h2>
+  <ul id="pendientes"></ul>
+
+  <h2>Completadas</h2>
+  <ul id="completadas"></ul>
+
+  <script>
+    const listaPendientes = document.getElementById('pendientes');
+    const listaCompletadas = document.getElementById('completadas');
+    const formulario = document.getElementById('formulario');
+    const input = document.getElementById('texto');
+
+    async function cargar() {
+      const res = await fetch('/api/tareas');
+      const datos = await res.json();
+      listaPendientes.innerHTML = '';
+      listaCompletadas.innerHTML = '';
+
+      datos.pendientes.forEach((t) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${t.texto}</span>`;
+        const btn = document.createElement('button');
+        btn.textContent = 'Completar';
+        btn.onclick = async () => {
+          await fetch(`/api/tareas/${t.id}/done`, { method: 'POST' });
+          cargar();
+        };
+        li.appendChild(btn);
+        listaPendientes.appendChild(li);
+      });
+
+      datos.completadas.forEach((t) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="completada">${t.texto}</span>`;
+        listaCompletadas.appendChild(li);
+      });
+    }
+
+    formulario.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input.value) return;
+      await fetch('/api/tareas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texto: input.value }),
+      });
+      input.value = '';
+      cargar();
+    });
+
+    cargar();
+  </script>
+</body>
+</html>

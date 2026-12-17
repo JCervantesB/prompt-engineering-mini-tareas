@@ -1,0 +1,14 @@
+{
+  "name": "mini-tareas",
+  "version": "1.0.0",
+  "description": "Pequeña web + CLI de tareas para el curso de Prompt Engineering",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "cli": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
